@@ -1,0 +1,146 @@
+# Automotive Market Intelligence
+
+**Une application web personnelle et expérimentale de veille sur les annonces automobiles et d'aide à la décision.** Elle a été conçue et réalisée individuellement, de l'idée à son état actuel, sur environ une année.
+
+[English version](README.md) · [Architecture](docs/architecture.md) · [Historique du projet](docs/project-history.md)
+
+> **Statut :** prototype archivé, non maintenu et non prêt pour la production. Les sites d'annonces et les API externes peuvent changer ou devenir indisponibles.
+
+## Le projet en bref
+
+Chercher un véhicule d'occasion précis demande souvent de répéter les mêmes recherches sur plusieurs sites, d'examiner les descriptions et de se demander si les prix sont cohérents. L'application automatise une partie de ce travail : on définit une recherche, les sources sont surveillées, et les annonces retenues sont accompagnées d'indications de pertinence et de marché.
+
+Par exemple, une personne recherchant une Porsche 911 avec une finition, un budget, un kilométrage et des équipements précis peut créer une recherche. L'application tente d'identifier les annonces correspondantes, leur attribue un score et explique son appréciation. Elle peut comparer un prix affiché à la médiane des annonces comparables collectées. Pour un vendeur, ce contexte peut éclairer le choix d'un prix, mais il n'existe **pas de parcours dédié à l'estimation ou à la vente**.
+
+Ces indications ne constituent pas une garantie : il faut vérifier l'annonce d'origine, le véhicule, son historique et son prix.
+
+## Fonctionnalités et périmètre
+
+| Fonction | État actuel |
+| --- | --- |
+| Comptes | Inscription, connexion, authentification JWT, profil et rôle administrateur |
+| Recherches | Création, modification, activation/désactivation et suppression ; marque et modèle issus d'un catalogue |
+| Critères | Budget, kilométrage, années, puissance, boîte, carburant, finition, couleur extérieure, équipements obligatoires et souhaités ; leur prise en charge varie selon la source |
+| Sources | Adaptateurs Leboncoin, La Centrale et AutoScout24 ; `ACTIVE_SOURCES` détermine celles utilisées. L'exemple active Leboncoin et AutoScout24 |
+| Analyse IA | Filtres numériques, score de pertinence de 0 à 100 et explication par un modèle de langage. La finition et les équipements sont interprétés par le modèle, sans garantie indépendante |
+| Contexte de marché | Médiane des prix affichés des annonces comparables collectées, écart d'une annonce et estimation de durée à partir des annonces observées puis disparues |
+| Veille | Relance programmée, suivi des identifiants vus, déduplication heuristique entre sites et file de tâches |
+| Alertes | E-mail contenant jusqu'à 10 annonces bien notées par exécution, si SMTP est configuré |
+| Administration | Affichage élémentaire de la file et des workers en cours |
+
+Le catalogue fourni contient actuellement des modèles **Porsche et McLaren**, pas l'ensemble du marché automobile. Le formulaire web utilise la France par défaut ; les pays couverts varient selon l'adaptateur (AutoScout24 comporte plusieurs pays européens). Le dossier `assistant/` contient une expérimentation en ligne de commande : ce n'est **pas** un chatbot intégré à l'interface web.
+
+La première exécution enrichit les annonces ; les suivantes cherchent à enrichir uniquement les nouvelles. Cela peut réduire les requêtes et appels au modèle, sans garantir les résultats, la détection des modifications ou les économies. Les données manquantes, changements des sites, erreurs du modèle et déduplications peuvent fausser les résultats. Une annonce disparue n'est **pas nécessairement vendue** ; l'ensemble des comparables peut inclure des annonces inactives et ne représente pas tout le marché.
+
+## Fonctionnement
+
+```mermaid
+flowchart LR
+    User["Interface web"] --> API["FastAPI"]
+    API --> DB[("SQLite / PostgreSQL")]
+    Scheduler["Planificateur / cron"] --> DB
+    Worker["Worker"] --> DB
+    Worker --> ScrapingBee --> Sites["Sites d'annonces"]
+    Worker --> Groq
+    Worker --> SMTP["E-mail"]
+```
+
+L'API place les recherches dans une file ; un worker séparé collecte et traite les annonces, stocke les résultats et envoie les alertes. Le planificateur relance les recherches actives. Les détails et limites figurent dans [l'architecture](docs/architecture.md).
+
+## Moyens nécessaires et coûts
+
+- Python avec `zoneinfo` et les annotations de types modernes ; les vérifications locales ont utilisé **Python 3.15**. Les autres versions, dont 3.13, n'ont pas été vérifiées pour cette livraison.
+- Node.js et npm pour le frontend React/Vite ; la compilation locale a utilisé **Node 24**.
+- Un compte [ScrapingBee](https://www.scrapingbee.com/) et une clé API, ainsi qu'une clé [Groq](https://groq.com/) pour effectuer de vraies recherches. Disponibilité, modèles, quotas et tarifs peuvent évoluer.
+- Un compte SMTP pour les alertes ; SQLite ne nécessite pas de serveur de base de données. PostgreSQL et un hébergeur sont facultatifs.
+- Un accès réseau aux services externes et aux sites ciblés. Requêtes, tentatives, rendu/proxies, appels IA, e-mails et hébergement peuvent être payants. Il n'existe **pas de coût fixe fiable par recherche** : vérifier les tarifs actuels et surveiller sa consommation avant toute exécution récurrente.
+
+## Installation locale
+
+Ces commandes s'exécutent depuis la racine du dépôt. Commencer avec une base SQLite vide : aucune migration n'est fournie.
+
+1. Créer un environnement Python et installer les dépendances :
+
+   ```sh
+   python -m venv .venv
+   # Windows PowerShell
+   .\.venv\Scripts\Activate.ps1
+   # macOS/Linux : source .venv/bin/activate
+   python -m pip install -r requirements.txt
+   ```
+
+2. Copier `.env.example` vers `.env`. Renseigner `JWT_SECRET_KEY` et `ADMIN_SETUP_TOKEN` avec deux valeurs longues, aléatoires et distinctes, puis les clés `GROQ_API_KEY`, `SCRAPINGBEE_API_KEY` et les identifiants SMTP. Une valeur aléatoire peut être générée avec `python -c "import secrets; print(secrets.token_urlsafe(32))"`. Ne jamais partager ni commiter ces valeurs.
+
+   Laisser `DATABASE_URL` vide pour SQLite. Conserver `CLEANUP_DB_ON_START=false` : à `true`, la base locale est **supprimée au démarrage de l'API**. Ajuster `ACTIVE_SOURCES` et mettre `FRONTEND_URL=http://localhost:5173`.
+
+3. Démarrer l'API depuis la racine :
+
+   ```sh
+   python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
+   ```
+
+   L'API initialise une nouvelle base et démarre son planificateur si `SCHEDULER_ENABLED=true`. Documentation interactive : <http://localhost:8000/docs> ; état de l'API : <http://localhost:8000/health>.
+
+4. Dans un deuxième terminal, avec le même environnement activé et depuis la racine, démarrer **un seul** worker :
+
+   ```sh
+   python -m workers.worker
+   ```
+
+5. Dans un troisième terminal :
+
+   ```sh
+   cd frontend
+   npm ci
+   npm run dev
+   ```
+
+   Ouvrir <http://localhost:5173>, créer un compte puis une recherche. Vite transmet `/api` au port 8000. Sans worker les tâches restent en attente ; sans identifiants valides les recherches ne peuvent pas aboutir.
+
+Un administrateur n'est pas nécessaire pour l'utilisation courante. Pour créer le premier, utiliser `POST /api/v1/auth/admin/setup` dans `/docs` avec `ADMIN_SETUP_TOKEN`, un e-mail et un mot de passe. Le jeton est actuellement envoyé en **paramètre d'URL** : utiliser uniquement une connexion de confiance, éviter de journaliser les URL et renouveler/désactiver le jeton après usage. Ne pas utiliser de jeton vide.
+
+## Configuration
+
+Les paramètres proviennent de l'environnement ou du fichier `.env` à la racine ; `.env.example` est un modèle sans identifiants utilisables. `VITE_API_URL` est une variable du frontend au moment de sa compilation.
+
+| Variable | Rôle |
+| --- | --- |
+| `DATABASE_URL`, `DB_PATH`, `SCHEMA_PATH` | URL PostgreSQL ou chemin SQLite et schéma |
+| `CLEANUP_DB_ON_START`, `TEST_MODE` | Réinitialisation SQLite destructive optionnelle ; choix de base en mode test |
+| `JWT_SECRET_KEY`, `JWT_ALGORITHM`, `JWT_EXPIRATION_MINUTES`, `ADMIN_SETUP_TOKEN` | Authentification et création initiale d'administrateur |
+| `GROQ_API_KEY`, `GROQ_MODEL` | Identifiants et choix du modèle |
+| `SCRAPINGBEE_API_KEY`, `SCRAPINGBEE_ENDPOINT`, `SCRAPINGBEE_MAX_CONCURRENCY` | Service de collecte et concurrence |
+| `ACTIVE_SOURCES` | Liste séparée par des virgules : `leboncoin`, `lacentrale`, `autoscout24` |
+| `SCHEDULER_ENABLED`, `SCHEDULE_CHECKER_INTERVAL_MINUTES`, `SEARCH_RESCHEDULE_INTERVAL_MINUTES`, `CLEANUP_ORPHANED_LISTINGS_INTERVAL_MINUTES` | Activation et cadence des tâches périodiques |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_USE_TLS`, `SMTP_FROM_EMAIL` | Envoi d'e-mails ; TLS implicite sur le port 465, STARTTLS sur les autres ports |
+| `FRONTEND_URL` | Origine autorisée et lien optionnel dans les alertes |
+| `DEFAULT_SEARCH_LIMIT`, `MAX_LISTINGS_LIMIT`, `LOG_LEVEL` | Quota initial, limite facultative par scraper et journalisation |
+| `APP_ENV`, `DEBUG`, `LOG_FORMAT` | Paramètres stockés, sans effet garanti sur tous les comportements |
+| `VITE_API_URL` | Origine de l'API pour compiler le frontend ; laisser vide avec le proxy Vite local |
+
+Le fichier [render.yaml](render.yaml) propose un Blueprint Render : API, un worker, deux crons, site statique et PostgreSQL. Renseigner les secrets et les véritables URL frontend/backend dans l'interface Render ; désactiver le planificateur interne lorsque les crons sont utilisés. Offres, noms de services et coûts sont indicatifs et doivent être vérifiés. Ce déploiement n'a pas été validé pour cette livraison.
+
+## API et tests
+
+L'API est préfixée par `/api/v1` et regroupe `auth`, `users`, `admin`, `queue`, `catalog`, `searches` et `listings`. `/docs` décrit les méthodes et formats effectifs. Une recherche crée une tâche en attente ; les résultats sont disponibles après traitement. L'authentification utilise un JWT Bearer.
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+cd frontend
+npm ci
+npm run build
+```
+
+Les tests ciblés utilisent des données fictives et fonctionnent hors ligne ; ils ne valident pas la collecte réelle, la réception d'e-mails ni le déploiement. L'audit npm local a signalé des vulnérabilités dans les dépendances existantes : les examiner et les mettre à jour avant toute exposition.
+
+## Limites et usage responsable
+
+- Ce prototype n'a pas fait l'objet d'un audit de sécurité. Il n'offre ni garantie de production, ni réservation atomique des tâches pour plusieurs workers, ni migrations automatiques. Des échecs partiels et certains cas limites peuvent produire des résultats incomplets ou trompeurs : voir [l'architecture](docs/architecture.md).
+- Les extractions et scores sont probabilistes ; les filtres numériques ne couvrent pas tous les champs et une donnée manquante peut passer. Le score n'est ni une expertise ni un conseil financier.
+- Avant toute collecte, examiner les conditions applicables de chaque site, sa politique robots et la législation. La licence MIT couvre le code du projet, **pas** les annonces ou logos tiers, ni une autorisation de scraping. Traiter les données personnelles conformément aux règles applicables, notamment le RGPD le cas échéant. Une intention pédagogique ne vaut pas autorisation.
+- Le projet n'est plus développé activement. Aucune feuille de route, assistance ou disponibilité n'est garantie.
+
+## Licence
+
+[MIT](LICENSE). Le projet a été créé à des fins pédagogiques et personnelles ; la licence MIT autorise également une réutilisation commerciale.

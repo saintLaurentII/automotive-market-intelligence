@@ -1,0 +1,309 @@
+mclaren:
+  models:
+    - name: "540C"
+      sources:
+        leboncoin:
+          slug: "MCLAREN_540C"
+        lacentrale:
+          slug: "MCLAREN:540C"
+    - name: "570GT"
+      sources:
+        leboncoin:
+          slug: "MCLAREN_570GT"
+        lacentrale:
+          slug: "MCLAREN:570GT"
+    - name: "570S"
+      sources:
+        leboncoin:
+          slug: "MCLAREN_570S"
+        lacentrale:
+          slug: "MCLAREN:570S"
+    - name: "600LT"
+      sources:
+        leboncoin:
+          slug: "MCLAREN_600LT"
+        lacentrale:
+          slug: "MCLAREN:600 LT"
+    - name: "650S Coupé"
+      sources:
+        leboncoin:
+          slug: "MCLAREN_650S%20Coupé"
+        lacentrale:
+          slug: "MCLAREN:650 S"
+    - name: "650S Spider"
+      sources:
+        leboncoin:
+          slug: "MCLAREN_650S%20Spider"
+        lacentrale:
+          slug: "MCLAREN:650 S"
+    - name: "675LT"
+      sources:
+        leboncoin:
+          slug: "MCLAREN_675LT"
+        lacentrale:
+          slug: "MCLAREN:675 LT"
+    - name: "720S"
+      sources:
+        leboncoin:
+          slug: "MCLAREN_720S"
+        lacentrale:
+          slug: "MCLAREN:720S"
+    - name: "750S"
+      sources:
+        leboncoin:
+          slug: "MCLAREN_750S"
+        lacentrale:
+          slug: "MCLAREN:750 S"
+    - name: "765LT"
+      sources:
+        leboncoin:
+          slug: "MCLAREN_765LT"
+        lacentrale:
+          slug: "MCLAREN:765LT"
+    - name: "GT"
+      sources:
+        leboncoin:
+          slug: "MCLAREN_GT"
+        lacentrale:
+          slug: "MCLAREN:GT"
+    - name: "MP4 12C"
+      sources:
+        leboncoin:
+          slug: "MCLAREN_MP4%2012C"
+        lacentrale:
+          slug: "MCLAREN:MP4-12C"
+    - name: "Senna GTR"
+      sources:
+        leboncoin:
+          slug: "MCLAREN_Senna%20GTR"
+        lacentrale:
+          slug: "MCLAREN:SENNA"
+    - name: "Artura"
+      sources:
+        leboncoin:
+          slug: "MCLAREN_Autre"
+        lacentrale:
+          slug: "MCLAREN:ARTURA"
+    - name: "620R"
+      sources:
+        leboncoin:
+          slug: "MCLAREN_620R"
+    - name: "675LT Spider"
+      sources:
+        leboncoin:
+          slug: "MCLAREN_675LT%20Spider"
+    - name: "MP4 12C Spider"
+      sources:
+        leboncoin:
+          slug: "MCLAREN_MP4%2012C%20Spider"
+    - name: "P1"
+      sources:
+        leboncoin:
+          slug: "MCLAREN_P1"
+    - name: "F1"
+      sources:
+        leboncoin:
+          slug: "MCLAREN_F1"
+
+porsche:
+  models:
+    - name: "356"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_356"
+        lacentrale:
+          slug: "PORSCHE:356"
+        autoscout24:
+          slug: "porsche/356"
+    - name: "718"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_718"
+        lacentrale:
+          slug: "PORSCHE:718"
+        autoscout24:
+          slug: "porsche/718"
+    - name: "718 Spyder"
+      sources:
+        leboncoin:
+            slug: "PORSCHE_718"
+        lacentrale:
+          slug: "PORSCHE:718"
+        autoscout24:
+          slug: "porsche/718-spyder"
+    - name: "911"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_911"
+        lacentrale:
+          slug: "PORSCHE:911"
+        autoscout24:
+          slug: "porsche/911"
+    - name: "912"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_912"
+        lacentrale:
+          slug: "PORSCHE:912"
+        autoscout24:
+          slug: "porsche/912"
+    - name: "914"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_914"
+        lacentrale:
+          slug: "PORSCHE:914"
+        autoscout24:
+          slug: "porsche/914"
+    - name: "918"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_918"
+        lacentrale:
+          slug: "PORSCHE:918"
+        autoscout24:
+          slug: "porsche/918"
+    - name: "924"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_924"
+        lacentrale:
+          slug: "PORSCHE:924"
+        autoscout24:
+          slug: "porsche/924"
+    - name: "928"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_928"
+        lacentrale:
+          slug: "PORSCHE:928"
+        autoscout24:
+          slug: "porsche/928"
+    - name: "930"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_911"
+        lacentrale:
+          slug: "PORSCHE::911::911 TYPE 930;PORSCHE::911::911 TYPE 930 CABRIOLET"
+        autoscout24:
+          slug: "porsche/930"
+    - name: "944"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_944"
+        lacentrale:
+          slug: "PORSCHE:944"
+        autoscout24:
+          slug: "porsche/944"
+    - name: "964"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_911"
+        lacentrale:
+          slug: "PORSCHE::911::911 TYPE 964 CABRIOLET;PORSCHE::911::911 TYPE 964"
+        autoscout24:
+          slug: "porsche/964"
+    - name: "968"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_968"
+        lacentrale:
+          slug: "PORSCHE:968"
+        autoscout24:
+          slug: "porsche/968"
+    - name: "991"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_911"
+        lacentrale:
+          slug: "PORSCHE::911::911 TYPE 991;PORSCHE::911::911 TYPE 991 CABRIOLET;PORSCHE::911::911 TYPE 991 CABRIOLET TURBO;PORSCHE::911::911 TYPE 991 GT2 RS;PORSCHE::911::911 TYPE 991 GT3;PORSCHE::911::911 TYPE 991 GT3 RS;PORSCHE::911::911 TYPE 991 SPEEDSTER;PORSCHE::911::911 TYPE 991 TARGA;PORSCHE::911::911 TYPE 991 TURBO"
+        autoscout24:
+          slug: "porsche/991"
+    - name: "992"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_911"
+        lacentrale:
+          slug: "PORSCHE::911::911 TYPE 992;PORSCHE::911::911 TYPE 992 CABRIOLET;PORSCHE::911::911 TYPE 992 CABRIOLET TURBO;PORSCHE::911::911 TYPE 992 DAKAR;PORSCHE::911::911 TYPE 992 GT3;PORSCHE::911::911 TYPE 992 GT3 RS;PORSCHE::911::911 TYPE 992 TARGA;PORSCHE::911::911 TYPE 992 TURBO"
+        autoscout24:
+          slug: "porsche/992"
+    - name: "993"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_911"
+        lacentrale:
+          slug: "PORSCHE::911::911 TYPE 993;PORSCHE::911::911 TYPE 993 CABRIOLET"
+        autoscout24:
+          slug: "porsche/993"
+    - name: "996"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_911"
+        lacentrale:
+          slug: "PORSCHE::911::911 TYPE 996;PORSCHE::911::911 TYPE 996 CABRIOLET"
+        autoscout24:
+          slug: "porsche/996"
+    - name: "997"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_911"
+        lacentrale:
+          slug: "PORSCHE::911::911 TYPE 997;PORSCHE::911::911 TYPE 997 CABRIOLET"
+        autoscout24:
+          slug: "porsche/997"
+    - name: "Boxster"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_Boxster"
+        lacentrale:
+          slug: "PORSCHE:BOXSTER"
+        autoscout24:
+          slug: "porsche/boxster"
+    - name: "Carrera GT"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_Carrera%20GT"
+        lacentrale:
+          slug: "PORSCHE:CARRERA GT"
+        autoscout24:
+          slug: "porsche/carrera-gt"
+    - name: "Cayenne"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_Cayenne"
+        lacentrale:
+          slug: "PORSCHE:CAYENNE"
+        autoscout24:
+          slug: "porsche/cayenne"
+    - name: "Cayman"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_Cayman"
+        lacentrale:
+          slug: "PORSCHE:CAYMAN"
+        autoscout24:
+          slug: "porsche/cayman"
+    - name: "Macan"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_Macan"
+        lacentrale:
+          slug: "PORSCHE:MACAN"
+        autoscout24:
+          slug: "porsche/macan"
+    - name: "Panamera"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_Panamera"
+        lacentrale:
+          slug: "PORSCHE:PANAMERA"
+        autoscout24:
+          slug: "porsche/panamera"
+    - name: "Taycan"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_Taycan"
+        lacentrale:
+          slug: "PORSCHE:TAYCAN"
+        autoscout24:
+          slug: "porsche/taycan"

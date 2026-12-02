@@ -1,0 +1,139 @@
+databases:
+  - name: ami-db
+    databaseName: ami
+    user: ami
+    plan: free
+envVarGroups:
+  - name: shared-env
+    envVars:
+      - key: TEST_MODE
+        value: "false"
+      - key: DEBUG
+        value: "false"
+      - key: LOG_LEVEL
+        value: "INFO"
+      - key: LOG_FORMAT
+        value: "plain"
+      - key: JWT_EXPIRATION_MINUTES
+        value: "1440"
+      - key: GROQ_MODEL
+        value: "openai/gpt-oss-120b"
+      - key: SCRAPINGBEE_ENDPOINT
+        value: "https://app.scrapingbee.com/api/v1/"
+      - key: SCRAPINGBEE_MAX_CONCURRENCY
+        value: "10"
+      - key: SCHEDULER_ENABLED
+        value: "false"
+      - key: SCHEDULE_CHECKER_INTERVAL_MINUTES
+        value: "5"
+      - key: SEARCH_RESCHEDULE_INTERVAL_MINUTES
+        value: "30"
+      - key: CLEANUP_ORPHANED_LISTINGS_INTERVAL_MINUTES
+        value: "120"
+      - key: ACTIVE_SOURCES
+        value: "leboncoin,autoscout24"
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_FROM_EMAIL
+        sync: false
+      - key: SMTP_USE_TLS
+        value: "true"
+      - key: DEFAULT_SEARCH_LIMIT
+        value: "10"
+      - key: CLEANUP_DB_ON_START
+        value: "false"
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SCRAPINGBEE_API_KEY
+        sync: false
+      - key: ADMIN_SETUP_TOKEN
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: JWT_ALGORITHM
+        value: "HS256"
+      - key: FRONTEND_URL
+        sync: false
+
+services:
+  # ── WEB SERVICE ────────────────────────────────────────────────────
+  - type: web
+    name: ami-api
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - fromGroup: shared-env
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ami-db
+          property: connectionString
+
+  # ── Background Worker : tourne la logique scraping et traitement en fond ──
+  - type: worker
+    name: ami-worker
+    plan: standard
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m workers.worker
+    numInstances: 1
+    maxShutdownDelaySeconds: 300
+    envVars:
+      - fromGroup: shared-env
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ami-db
+          property: connectionString
+      - key: WORKER_ID
+        value: "worker-01"
+
+  # ── Cron Job #1 : relance des recherches actives (toutes les 5 min) ──
+  - type: cron
+    name: ami-search-checker
+    plan: starter
+    runtime: python
+    schedule: "*/5 * * * *"
+    buildCommand: pip install -r requirements.txt
+    startCommand: python scripts/cron_search_checker.py
+    envVars:
+      - fromGroup: shared-env
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ami-db
+          property: connectionString
+
+  # ── Cron Job #2 : nettoyage des listings orphelins (toutes les 2h) ──
+  - type: cron
+    name: ami-cleanup
+    plan: starter
+    runtime: python
+    schedule: "0 */2 * * *"
+    buildCommand: pip install -r requirements.txt
+    startCommand: python scripts/cron_cleanup.py
+    envVars:
+      - fromGroup: shared-env
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ami-db
+          property: connectionString
+
+  # ── Static Site : Frontend React/Vite ─────────────────────────────
+  - type: web
+    name: ami-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false
