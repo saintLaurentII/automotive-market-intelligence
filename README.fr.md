@@ -6,6 +6,10 @@
 
 > **Statut :** prototype archivé, non maintenu et non prêt pour la production. Les sites d'annonces et les API externes peuvent changer ou devenir indisponibles.
 
+![Analyse d'une annonce automobile avec score de pertinence et indicateurs de marché](assets/screenshot.jpeg)
+
+*Capture fournie par l'auteur ; l'interface et les indicateurs peuvent différer du code actuel.*
+
 ## Le projet en bref
 
 Chercher un véhicule d'occasion précis demande souvent de répéter les mêmes recherches sur plusieurs sites, d'examiner les descriptions et de se demander si les prix sont cohérents. L'application automatise une partie de ce travail : on définit une recherche, les sources sont surveillées, et les annonces retenues sont accompagnées d'indications de pertinence et de marché.

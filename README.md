@@ -6,6 +6,10 @@
 
 > **Status:** an archived, unmaintained prototype. This is not a production-ready service. Listing sites and external APIs can change or become unavailable.
 
+![Vehicle listing analysis with a relevance score and market indicators](assets/screenshot.jpeg)
+
+*Screenshot provided by the author; the interface and indicators may differ from the current code.*
+
 ## The idea
 
 Finding a specific used car can mean repeating the same searches on several websites, reading long descriptions and deciding whether an asking price is competitive. This application automates part of that work: define a search once, monitor supported sources, and receive a selection of relevant ads together with indicative market comparisons.
