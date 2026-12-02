@@ -14,6 +14,14 @@ Par exemple, une personne recherchant une Porsche 911 avec une finition, un budg
 
 Ces indications ne constituent pas une garantie : il faut vérifier l'annonce d'origine, le véhicule, son historique et son prix.
 
+### Les avantages par rapport à une plateforme d'annonces classique
+
+L'intérêt est de réunir ces trois capacités dans un même parcours, sans prétendre qu'elles sont absentes de toutes les plateformes :
+
+- **Veille multi-sources :** une seule recherche permet de surveiller plusieurs sites activés et de retrouver leurs résultats au même endroit, plutôt que de répéter la recherche sur chaque plateforme.
+- **Critères plus poussés grâce à l'IA :** au-delà des filtres proposés par chaque source, le modèle interprète l'annonce au regard de critères et préférences exprimés librement, comme une finition ou des équipements précis. Il fournit un score et une explication, avec un risque d'erreur ou de données manquantes.
+- **Alertes par e-mail :** les recherches récurrentes peuvent envoyer une sélection de nouvelles annonces pertinentes, selon le seuil de score choisi et sous réserve d'une configuration SMTP fonctionnelle.
+
 ## Fonctionnalités et périmètre
 
 | Fonction | État actuel |
@@ -31,6 +39,33 @@ Ces indications ne constituent pas une garantie : il faut vérifier l'annonce d'
 Le catalogue fourni contient actuellement des modèles **Porsche et McLaren**, pas l'ensemble du marché automobile. Le formulaire web utilise la France par défaut ; les pays couverts varient selon l'adaptateur (AutoScout24 comporte plusieurs pays européens). Le dossier `assistant/` contient une expérimentation en ligne de commande : ce n'est **pas** un chatbot intégré à l'interface web.
 
 La première exécution enrichit les annonces ; les suivantes cherchent à enrichir uniquement les nouvelles. Cela peut réduire les requêtes et appels au modèle, sans garantir les résultats, la détection des modifications ou les économies. Les données manquantes, changements des sites, erreurs du modèle et déduplications peuvent fausser les résultats. Une annonce disparue n'est **pas nécessairement vendue** ; l'ensemble des comparables peut inclure des annonces inactives et ne représente pas tout le marché.
+
+## Catalogue des véhicules
+
+Le fichier [`storage/catalog.yaml`](storage/catalog.yaml) est le référentiel, maintenu manuellement, des marques et modèles recherchables dans l'application. Ce n'est pas une base d'annonces : il définit les choix proposés dans le formulaire et les identifiants permettant d'exprimer un modèle pour chaque site.
+
+Chaque clé principale correspond à une marque ; `models` liste ses modèles par `name`. Pour chacun, `sources` peut contenir un `slug` propre à un site : c'est la valeur attendue dans son URL de recherche. Voici une entrée existante :
+
+```yaml
+porsche:
+  models:
+    - name: "911"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_911"
+        lacentrale:
+          slug: "PORSCHE:911"
+        autoscout24:
+          slug: "porsche/911"
+```
+
+Concrètement :
+
+1. Le frontend récupère les marques et modèles auprès de l'API du catalogue ; le backend vérifie leur présence avant de créer une recherche.
+2. Les scrapers Leboncoin et La Centrale consultent leur slug respectif pour construire l'URL de recherche. Un slug absent ne désactive **pas** la source : Leboncoin omet ses filtres de marque et de modèle, tandis que La Centrale utilise la marque seule ; la recherche peut donc être plus large.
+3. Des slugs AutoScout24 figurent dans certaines entrées, mais le constructeur d'URL AutoScout24 **ne les utilise pas actuellement** : il construit le chemin à partir des noms de marque et de modèle. Leur présence ne garantit donc pas une recherche fonctionnelle sur cette source.
+
+Pour ajouter un véhicule, ajouter la marque et le modèle ainsi que les identifiants des sources souhaitées, en respectant cette structure. Il faut vérifier les identifiants actuels de chaque site et tester les recherches : modifier le catalogue seul ne garantit pas la prise en charge par un adaptateur. Seules les sources activées dans `ACTIVE_SOURCES` sont exécutées. Après une modification, redémarrer le worker afin que les modules des scrapers rechargent le fichier.
 
 ## Fonctionnement
 

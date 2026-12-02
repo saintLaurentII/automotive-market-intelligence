@@ -14,6 +14,14 @@ For example, someone looking for a Porsche 911 with a particular finish, budget,
 
 These are decision aids, not guarantees: verify the original ad, vehicle condition, provenance and price yourself.
 
+### What this adds to a conventional listing platform
+
+The value is in combining three capabilities in one workflow, rather than claiming that each is unavailable on every listing site:
+
+- **Multi-source monitoring:** one search can monitor several enabled sites, bringing matching results together instead of requiring a separate search on each platform.
+- **More nuanced matching with AI:** beyond the filters a source provides, the model interprets the listing against free-text requirements and preferences, such as a specific finish or equipment, and produces a score and explanation. Its interpretation can be wrong or limited by missing information.
+- **Email alerts:** recurring searches can send a selection of qualifying new listings by email, subject to the chosen score threshold and working SMTP configuration.
+
 ## Features and scope
 
 | Capability | Current implementation |
@@ -31,6 +39,33 @@ These are decision aids, not guarantees: verify the original ad, vehicle conditi
 The supplied catalog currently contains **Porsche and McLaren** models, not the whole automotive market. The web form defaults to France; country support varies by adapter (AutoScout24 contains mappings for several European countries). The separate `assistant/` code is an experimental command-line concept and is **not** an integrated web chatbot.
 
 The first run enriches listings; follow-up runs try to enrich only newly observed listings. This can reduce repeated requests and model usage, but results, updates and cost savings are not guaranteed. Missing data, site changes, duplicate detection or model errors can affect results. A disappeared ad is **not proof of a sale**; the comparison set may include inactive ads and is not a representative market index.
+
+## Vehicle catalog
+
+[`storage/catalog.yaml`](storage/catalog.yaml) is the application's manually maintained reference for searchable makes and models. It is not a database of listings: it defines the choices offered in the search form and the identifiers used to express a model on each supported site.
+
+Each top-level key is a make; `models` lists its models by `name`. For each model, `sources` can contain a site-specific `slug`: the value expected by that site's search URL. For example, this is an existing entry:
+
+```yaml
+porsche:
+  models:
+    - name: "911"
+      sources:
+        leboncoin:
+          slug: "PORSCHE_911"
+        lacentrale:
+          slug: "PORSCHE:911"
+        autoscout24:
+          slug: "porsche/911"
+```
+
+In practice:
+
+1. The frontend obtains the make and model choices from the catalog API; the backend checks that the selected make and model exist before creating a search.
+2. The Leboncoin and La Centrale scrapers look up their respective slugs when building a search URL. A missing slug does **not** disable a source: Leboncoin omits its make/model filters, while La Centrale falls back to the make, potentially producing a broader search.
+3. AutoScout24 slugs are present in some entries, but the current AutoScout24 URL builder **does not use them**: it constructs the path from the make and model names instead. Their presence does not guarantee a working search on that source.
+
+To add a vehicle, add the make and model and the appropriate source identifiers using the same structure. Check each site's current identifiers and test the resulting searches: changing the catalog alone does not ensure that an adapter supports a vehicle. Only sources enabled through `ACTIVE_SOURCES` run. After editing the file, restart the worker so the scraper modules reload it.
 
 ## How it works
 
