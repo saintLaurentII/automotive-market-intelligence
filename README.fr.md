@@ -2,7 +2,7 @@
 
 **Une application web personnelle et expérimentale de veille sur les annonces automobiles et d'aide à la décision.** Elle a été conçue et réalisée individuellement, de l'idée à son état actuel, sur environ une année.
 
-[English version](README.md) · [Architecture](docs/architecture.md) · [Historique du projet](docs/project-history.md)
+[English version](README.md) · [Architecture](docs/architecture.md) · [Historique du projet](docs/project-history.md) · [Vidéo de démonstration](https://github.com/user-attachments/assets/403c0571-20e8-4738-afb7-9b0fdb26dfea)
 
 > **Statut :** prototype archivé, non maintenu et non prêt pour la production. Les sites d'annonces et les API externes peuvent changer ou devenir indisponibles.
 
