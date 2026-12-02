@@ -2,7 +2,8 @@
 
 **A personal, experimental web application for monitoring vehicle listings and putting them into market context.** Built independently, from the initial idea to the current application, over approximately one year.
 
-[Version française](README.fr.md) · [Architecture](docs/architecture.md) · [Project history](docs/project-history.md)
+[Version française](README.fr.md) · [Architecture](docs/architecture.md)  [Project history](docs/project-history.md) · [Demo Video](https://github.com/user-attachments/assets/403c0571-20e8-4738-afb7-9b0fdb26dfea)
+
 
 > **Status:** an archived, unmaintained prototype. This is not a production-ready service. Listing sites and external APIs can change or become unavailable.
 
