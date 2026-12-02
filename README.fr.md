@@ -16,10 +16,11 @@ Ces indications ne constituent pas une garantie : il faut vérifier l'annonce d'
 
 ### Les avantages par rapport à une plateforme d'annonces classique
 
-L'intérêt est de réunir ces trois capacités dans un même parcours, sans prétendre qu'elles sont absentes de toutes les plateformes :
+L'intérêt est de réunir ces capacités dans un même parcours, sans prétendre qu'elles sont absentes de toutes les plateformes :
 
 - **Veille multi-sources :** une seule recherche permet de surveiller plusieurs sites activés et de retrouver leurs résultats au même endroit, plutôt que de répéter la recherche sur chaque plateforme.
 - **Critères plus poussés grâce à l'IA :** au-delà des filtres proposés par chaque source, le modèle interprète l'annonce au regard de critères et préférences exprimés librement, comme une finition ou des équipements précis. Il fournit un score et une explication, avec un risque d'erreur ou de données manquantes.
+- **Indicateurs de marché :** le nombre d'annonces comparables collectées, leur prix médian, l'écart en pourcentage du prix d'une annonce par rapport à cette médiane et, lorsqu'elle est disponible, une estimation de la durée moyenne en ligne des annonces qui ne sont plus observées aident à situer un prix. Ces indicateurs décrivent l'échantillon collecté, pas l'ensemble du marché.
 - **Alertes par e-mail :** les recherches récurrentes peuvent envoyer une sélection de nouvelles annonces pertinentes, selon le seuil de score choisi et sous réserve d'une configuration SMTP fonctionnelle.
 
 ## Fonctionnalités et périmètre
@@ -51,6 +52,8 @@ L'application implémente actuellement **exactement trois sources** :
 `ACTIVE_SOURCES` sélectionne les adaptateurs exécutés parmi ces trois sources. Le fichier `.env.example` active uniquement Leboncoin et AutoScout24 ; pour activer les trois, renseigner `ACTIVE_SOURCES=leboncoin,lacentrale,autoscout24`.
 
 D'autres sources peuvent être ajoutées, mais elles ne sont **pas prises en charge par le simple ajout de leur nom dans la configuration ou le catalogue**. Il faut développer un scraper propre à la source, l'enregistrer dans la fonction `_get_scrapers` du worker dans [`workers/jobs.py`](workers/jobs.py), compléter si nécessaire les correspondances du catalogue et tester son fonctionnement.
+
+**Une maintenance constante est nécessaire :** les sites d'annonces peuvent modifier la structure ou le code source de leurs pages, ainsi que leurs mécanismes d'accès, ce qui peut rendre l'extraction ou les URL de recherche inopérantes. Il faut surveiller, retester et adapter régulièrement les scrapers ; ce projet archivé n'est plus maintenu activement.
 
 > **Attention à La Centrale :** d'après l'expérience du projet, son scraping est plus complexe, plus long et plus coûteux que celui de Leboncoin ou d'AutoScout24. Son adaptateur utilise notamment le rendu JavaScript et un proxy stealth via ScrapingBee. Les durées et coûts réels dépendent des requêtes, des tentatives et des tarifs du fournisseur ; surveiller la consommation avant d'activer des recherches récurrentes.
 
@@ -167,7 +170,7 @@ Les paramètres proviennent de l'environnement ou du fichier `.env` à la racine
 | `APP_ENV`, `DEBUG`, `LOG_FORMAT` | Paramètres stockés, sans effet garanti sur tous les comportements |
 | `VITE_API_URL` | Origine de l'API pour compiler le frontend ; laisser vide avec le proxy Vite local |
 
-Le fichier [render.yaml](render.yaml) propose un Blueprint Render : API, un worker, deux crons, site statique et PostgreSQL. Renseigner les secrets et les véritables URL frontend/backend dans l'interface Render ; désactiver le planificateur interne lorsque les crons sont utilisés. Offres, noms de services et coûts sont indicatifs et doivent être vérifiés. Ce déploiement n'a pas été validé pour cette livraison.
+Le fichier [render.yaml](render.yaml) propose un Blueprint [Render](https://render.com/) : API, un worker, deux crons, site statique et PostgreSQL. Renseigner les secrets et les véritables URL frontend/backend dans l'interface Render ; désactiver le planificateur interne lorsque les crons sont utilisés. Offres, noms de services et coûts sont indicatifs et doivent être vérifiés. Ce déploiement n'a pas été validé pour cette livraison.
 
 ## API et tests
 

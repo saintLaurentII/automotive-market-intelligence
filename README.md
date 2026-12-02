@@ -16,10 +16,11 @@ These are decision aids, not guarantees: verify the original ad, vehicle conditi
 
 ### What this adds to a conventional listing platform
 
-The value is in combining three capabilities in one workflow, rather than claiming that each is unavailable on every listing site:
+The value is in combining these capabilities in one workflow, rather than claiming that each is unavailable on every listing site:
 
 - **Multi-source monitoring:** one search can monitor several enabled sites, bringing matching results together instead of requiring a separate search on each platform.
 - **More nuanced matching with AI:** beyond the filters a source provides, the model interprets the listing against free-text requirements and preferences, such as a specific finish or equipment, and produces a score and explanation. Its interpretation can be wrong or limited by missing information.
+- **Market indicators:** the number of collected comparable ads, their median asking price, an ad's percentage difference from that median and, when available, an estimated average time online for ads no longer observed help put a price in context. These indicators describe the collected sample, not the entire market.
 - **Email alerts:** recurring searches can send a selection of qualifying new listings by email, subject to the chosen score threshold and working SMTP configuration.
 
 ## Features and scope
@@ -51,6 +52,8 @@ The application currently implements **exactly three sources**:
 `ACTIVE_SOURCES` selects which of these adapters run. The supplied `.env.example` enables Leboncoin and AutoScout24 only; set `ACTIVE_SOURCES=leboncoin,lacentrale,autoscout24` to enable all three.
 
 Other sources can be added, but they are **not supported just by adding their name to the configuration or catalog**. They require a source-specific scraper, registration in the worker's `_get_scrapers` function in [`workers/jobs.py`](workers/jobs.py), catalog mappings where applicable, and testing.
+
+**Ongoing maintenance is necessary:** listing sites can change their page structure, source code or access mechanisms, breaking extraction or search URLs. Scrapers must be monitored, retested and adapted regularly; this archived project is not actively maintained.
 
 > **La Centrale warning:** in the project's experience, scraping La Centrale is more complex, slower and more expensive than scraping Leboncoin or AutoScout24. Its adapter uses JavaScript rendering and a stealth proxy through ScrapingBee. Actual duration and charges depend on requests, retries and current provider pricing; check consumption before enabling recurring searches.
 
@@ -167,7 +170,7 @@ Values come from environment variables or the root `.env`; `.env.example` is a t
 | `APP_ENV`, `DEBUG`, `LOG_FORMAT` | Stored settings; not all change runtime behavior |
 | `VITE_API_URL` | API origin for the frontend build; leave unset for the local Vite proxy |
 
-On Render, [render.yaml](render.yaml) is an example Blueprint with an API, one worker, two cron jobs, a static frontend and PostgreSQL. Supply secrets and actual frontend/backend origins in the Render dashboard; disable the in-process scheduler when using crons. Plans, service names and costs are examples and must be checked against the provider's current offerings. This deployment has not been validated as part of this release.
+On [Render](https://render.com/), [render.yaml](render.yaml) is an example Blueprint with an API, one worker, two cron jobs, a static frontend and PostgreSQL. Supply secrets and actual frontend/backend origins in the Render dashboard; disable the in-process scheduler when using crons. Plans, service names and costs are examples and must be checked against the provider's current offerings. This deployment has not been validated as part of this release.
 
 ## API and tests
 
