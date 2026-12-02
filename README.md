@@ -40,6 +40,20 @@ The supplied catalog currently contains **Porsche and McLaren** models, not the 
 
 The first run enriches listings; follow-up runs try to enrich only newly observed listings. This can reduce repeated requests and model usage, but results, updates and cost savings are not guaranteed. Missing data, site changes, duplicate detection or model errors can affect results. A disappeared ad is **not proof of a sale**; the comparison set may include inactive ads and is not a representative market index.
 
+## Supported sources
+
+The application currently implements **exactly three sources**:
+
+1. **Leboncoin** — `leboncoin`
+2. **La Centrale** — `lacentrale`
+3. **AutoScout24** — `autoscout24`
+
+`ACTIVE_SOURCES` selects which of these adapters run. The supplied `.env.example` enables Leboncoin and AutoScout24 only; set `ACTIVE_SOURCES=leboncoin,lacentrale,autoscout24` to enable all three.
+
+Other sources can be added, but they are **not supported just by adding their name to the configuration or catalog**. They require a source-specific scraper, registration in the worker's `_get_scrapers` function in [`workers/jobs.py`](workers/jobs.py), catalog mappings where applicable, and testing.
+
+> **La Centrale warning:** in the project's experience, scraping La Centrale is more complex, slower and more expensive than scraping Leboncoin or AutoScout24. Its adapter uses JavaScript rendering and a stealth proxy through ScrapingBee. Actual duration and charges depend on requests, retries and current provider pricing; check consumption before enabling recurring searches.
+
 ## Vehicle catalog
 
 [`storage/catalog.yaml`](storage/catalog.yaml) is the application's manually maintained reference for searchable makes and models. It is not a database of listings: it defines the choices offered in the search form and the identifiers used to express a model on each supported site.

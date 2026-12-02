@@ -40,6 +40,20 @@ Le catalogue fourni contient actuellement des modèles **Porsche et McLaren**, p
 
 La première exécution enrichit les annonces ; les suivantes cherchent à enrichir uniquement les nouvelles. Cela peut réduire les requêtes et appels au modèle, sans garantir les résultats, la détection des modifications ou les économies. Les données manquantes, changements des sites, erreurs du modèle et déduplications peuvent fausser les résultats. Une annonce disparue n'est **pas nécessairement vendue** ; l'ensemble des comparables peut inclure des annonces inactives et ne représente pas tout le marché.
 
+## Sources prises en charge
+
+L'application implémente actuellement **exactement trois sources** :
+
+1. **Leboncoin** — `leboncoin`
+2. **La Centrale** — `lacentrale`
+3. **AutoScout24** — `autoscout24`
+
+`ACTIVE_SOURCES` sélectionne les adaptateurs exécutés parmi ces trois sources. Le fichier `.env.example` active uniquement Leboncoin et AutoScout24 ; pour activer les trois, renseigner `ACTIVE_SOURCES=leboncoin,lacentrale,autoscout24`.
+
+D'autres sources peuvent être ajoutées, mais elles ne sont **pas prises en charge par le simple ajout de leur nom dans la configuration ou le catalogue**. Il faut développer un scraper propre à la source, l'enregistrer dans la fonction `_get_scrapers` du worker dans [`workers/jobs.py`](workers/jobs.py), compléter si nécessaire les correspondances du catalogue et tester son fonctionnement.
+
+> **Attention à La Centrale :** d'après l'expérience du projet, son scraping est plus complexe, plus long et plus coûteux que celui de Leboncoin ou d'AutoScout24. Son adaptateur utilise notamment le rendu JavaScript et un proxy stealth via ScrapingBee. Les durées et coûts réels dépendent des requêtes, des tentatives et des tarifs du fournisseur ; surveiller la consommation avant d'activer des recherches récurrentes.
+
 ## Catalogue des véhicules
 
 Le fichier [`storage/catalog.yaml`](storage/catalog.yaml) est le référentiel, maintenu manuellement, des marques et modèles recherchables dans l'application. Ce n'est pas une base d'annonces : il définit les choix proposés dans le formulaire et les identifiants permettant d'exprimer un modèle pour chaque site.
